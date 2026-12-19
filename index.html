@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMART ATTENDANCE 4B SCANNER</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  text-align: center;
+  padding: 20px;
+}
+.container {
+  max-width: 500px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 16px;
+}
+h2 { color: #164477; }
+button {
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: #0875ed;
+  color: white;
+  font-weight: bold;
+  margin: 8px;
+}
+#reader {
+  width: 100%;
+  margin-top: 20px;
+}
+#result {
+  padding: 15px;
+  margin-top: 15px;
+  background: #e0f2fe;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h2>SMART ATTENDANCE 4B</h2>
+<p>Pengujian Kamera QR Code</p>
+
+<button onclick="startCamera()">BUKA KAMERA</button>
+<button onclick="stopCamera()">TUTUP KAMERA</button>
+
+<div id="reader"></div>
+<div id="result">Kamera belum diaktifkan.</div>
+</div>
+
+<script>
+let scanner = null;
+
+async function startCamera() {
+  try {
+    if (scanner) {
+      await scanner.clear();
+      scanner = null;
+    }
+
+    scanner = new Html5Qrcode("reader");
+
+    await scanner.start(
+      { facingMode: "environment" },
+      {
+        fps: 10,
+        qrbox: { width: 230, height: 230 }
+      },
+      (decodedText) => {
+        document.getElementById("result").innerText =
+          "QR BERHASIL DIBACA: " + decodedText;
+
+        stopCamera();
+      }
+    );
+
+    document.getElementById("result").innerText =
+      "Kamera berhasil diaktifkan.";
+
+  } catch (error) {
+    document.getElementById("result").innerText =
+      "GAGAL: " + error;
+  }
+}
+
+async function stopCamera() {
+  if (scanner) {
+    try {
+      await scanner.stop();
+      await scanner.clear();
+    } catch (e) {}
+
+    scanner = null;
+  }
+}
+</script>
+</body>
+</html>
